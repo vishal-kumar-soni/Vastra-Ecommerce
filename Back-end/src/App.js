@@ -2,6 +2,7 @@ import express from "express"
 const app = express();
 import cookieParser from "cookie-parser"
 import cors from 'cors'
+import {rateLimit} from 'express-rate-limit'
 
 app.use(cors({
   origin: [
@@ -20,6 +21,13 @@ app.use(express.json())
 app.use(cookieParser())
 app.use(express.static("public"))
 
+// Global rate limiter (100 requests per 15 minutes per IP)
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { message: 'Too many requests, please try again after some time.' }
+});
+app.use('/api', generalLimiter);
 
 import user from "./Routes/user.routes.js"
 import product from "./Routes/product.routes.js"

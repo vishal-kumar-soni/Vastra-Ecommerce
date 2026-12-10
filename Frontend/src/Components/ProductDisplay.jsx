@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 import starIcon from "../Components/Assets/star_icon.png"
 import starDullIcon from "../Components/Assets/star_dull_icon.png"
 import { ShopContext } from '../Context/ShopContext'
