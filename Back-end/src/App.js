@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser"
 import cors from 'cors'
 import {rateLimit} from 'express-rate-limit'
 
+
 app.use(cors({
   origin: [
     "http://localhost:5173",

@@ -154,7 +154,7 @@ function CartItem() {
                                 </div>
                             </div>
 
-                            <button className="w-full h-16 bg-[#11a3a5] text-white rounded-2xl mt-8 font-black uppercase tracking-widest shadow-[0_10px_25px_-5px_rgba(5,150,105,0.4)] hover:shadow-[0_15px_35px_-5px_rgba(5,150,105,0.5)] hover:-translate-y-1 transition-all duration-300">
+                            <button className="w-full h-16 bg-[#11a3a5] text-white rounded-2xl mt-8 font-black cursor-pointer uppercase tracking-widest shadow-[0_10px_25px_-5px_rgba(5,150,105,0.4)] hover:shadow-[0_15px_35px_-5px_rgba(5,150,105,0.5)] hover:-translate-y-1 transition-all duration-300">
                                 Proceed To Checkout
                             </button>
                         </div>
