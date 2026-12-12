@@ -1,13 +1,13 @@
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { ShopContext } from "../Context/ShopContext";
 import removeIcon from "../Components/Assets/cart_cross_icon.png";
+import logoIcon from "../Components/Assets/logoshoping.png"
 const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
 
 function CartItem() {
-    const { allProducts, cartItems, setCartItems, getTotalAmount, removeFromCart, removeAllProduct } = useContext(ShopContext);
-
+    const { allProducts, cartItems, getTotalAmount, removeFromCart, removeAllProduct } = useContext(ShopContext);
 
 
     function loadScript(src) {
@@ -51,6 +51,7 @@ function CartItem() {
             currency: order.currency,
             name: "Vashtra",
             description: "test transection",
+            image: {logoIcon},
             order_id: order.id,
             handler: async function (response) {
                 const res = await fetch(`${BACKEND_URL}/api/payment/verify-payment`, {
@@ -206,7 +207,7 @@ function CartItem() {
                                         Total
                                     </p>
                                     <p className="text-2xl font-black text-[#059496]">
-                                        ${getTotalAmount() == 0 ? 0.00 : getTotalAmount()}
+                                        ${getTotalAmount() == 0 ? 0.00 : getTotalAmount().toFixed(3)}
                                     </p>
                                 </div>
                             </div>

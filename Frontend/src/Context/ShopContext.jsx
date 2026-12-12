@@ -232,7 +232,6 @@ const ShopContextProvider = (props) => {
     };
 
     const contextValue = {
-        getdefaultCart,
         allProducts,
         currentPage,
         setCurrentPage,
