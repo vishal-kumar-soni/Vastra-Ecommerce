@@ -158,12 +158,43 @@ const removeCart = async (req, res) => {
             cartData: user.cartData,
         });
 
-
     } catch (error) {
         console.log(error);
         return res.status(500).json({
             success: false,
             message: "Error occur while removing item from cart"
+        });
+    }
+};
+
+// Function to remove all products from a user's cart
+const removeAllProduct = async (req, res) => {
+    try {
+        const user = await UserModel.findByIdAndUpdate(
+            req.user._id,
+            { $set: { cartData: {} } },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Cart cleared successfully",
+            cartData: user.cartData
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Error occurred while clearing cart"
         });
     }
 };
@@ -195,4 +226,4 @@ const getCart = async (req, res) => {
     }
 }
 
-export { addProducts, removeProduct, getAllProducts, addCart, removeCart, getCart }
+export { addProducts, removeProduct, getAllProducts, addCart, removeCart,removeAllProduct, getCart }

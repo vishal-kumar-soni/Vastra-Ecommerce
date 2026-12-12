@@ -140,6 +140,7 @@ const ShopContextProvider = (props) => {
             }
         }
     };
+
     const removeFromCart = async (itemId) => {
         setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
         let authToken = localStorage.getItem("token");
@@ -157,6 +158,39 @@ const ShopContextProvider = (props) => {
             const response = await axios.post(
                 `${BACKEND_URL}/api/product/removecart`,
                 { itemId: itemId }, // request body
+                {
+                    headers: {
+                        Authorization: `Bearer ${authToken}`,
+                    },
+                }
+            );
+            if (response.data.success) {
+                setCartItems(response.data.cartData);
+            }
+        } catch (error) {
+            console.error(
+                "Error while adding to cart:",
+                error.response?.data || error.message,
+            );
+        }
+    };
+
+    const removeAllProduct = async () => {
+        let authToken = localStorage.getItem("token");
+
+        if (!authToken) {
+            authToken = await getNewAccessToken();
+
+            if (!authToken) {
+                alert("Please login first");
+                return;
+            }
+        }
+
+        try {
+            const response = await axios.post(
+                `${BACKEND_URL}/api/product/removeallproduct`,
+                {},
                 {
                     headers: {
                         Authorization: `Bearer ${authToken}`,
@@ -198,17 +232,20 @@ const ShopContextProvider = (props) => {
     };
 
     const contextValue = {
+        getdefaultCart,
         allProducts,
         currentPage,
         setCurrentPage,
         productPerPage,
         setProductPerPage,
         cartItems,
+        setCartItems,
         token,
         setToken,
         getTotalItem,
         addToCart,
         removeFromCart,
+        removeAllProduct,
         getTotalAmount,
         getNewAccessToken
     };

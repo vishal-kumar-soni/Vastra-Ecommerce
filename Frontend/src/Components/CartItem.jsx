@@ -6,19 +6,9 @@ const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
 
 function CartItem() {
-    const { allProducts, cartItems, getTotalAmount, removeFromCart } = useContext(ShopContext);
-    const [promocode, setPromocode] = useState("");
-    const [isPromocode, setIsPromocode] = useState(false);
-    const [theTotalAmount, setTheTotalAmount] = useState(getTotalAmount);
+    const { allProducts, cartItems, setCartItems, getTotalAmount, removeFromCart, removeAllProduct } = useContext(ShopContext);
 
-    function handlePromo(e) {
-        e.preventDefault();
-        // let promoUsed =
-        setTheTotalAmount(theTotalAmount - 2);
-        setPromocode("");
-        setIsPromocode(true);
-        console.log(theTotalAmount);
-    }
+
 
     function loadScript(src) {
         return new Promise((resolve) => {
@@ -45,7 +35,7 @@ function CartItem() {
             return;
         }
 
-        var amount = theTotalAmount;
+        var amount = getTotalAmount()*92; // As 1$ = 92 rupees
 
         const order = await fetch(`${BACKEND_URL}/api/payment/create-order`, {
             method: "POST",
@@ -63,7 +53,6 @@ function CartItem() {
             description: "test transection",
             order_id: order.id,
             handler: async function (response) {
-                console.log(response);
                 const res = await fetch(`${BACKEND_URL}/api/payment/verify-payment`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -73,7 +62,8 @@ function CartItem() {
                 const verify = await res.json();
                 const paymentId = response.razorpay_payment_id;
                 if (verify.success) {
-                    // window.location.href = `/payment-success?paymentId=${paymentId}`;
+                    confirm(`Payment was sucessfull, you payment id - ${paymentId}`);
+                    removeAllProduct();
                 } else {
                     alert("Payment verification failed");
                 }
@@ -216,7 +206,7 @@ function CartItem() {
                                         Total
                                     </p>
                                     <p className="text-2xl font-black text-[#059496]">
-                                        ${theTotalAmount}
+                                        ${getTotalAmount() == 0 ? 0.00 : getTotalAmount()}
                                     </p>
                                 </div>
                             </div>
@@ -230,27 +220,22 @@ function CartItem() {
                         </div>
 
                         {/* Promo Code Card */}
-                        {!isPromocode ? (
-                            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
-                                <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">
-                                    Have a promo code?
-                                </p>
-                                <form onSubmit={handlePromo} className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        placeholder="Code"
-                                        value={promocode}
-                                        onChange={(e) => setPromocode(e.target.value)}
-                                        className="flex-1 bg-gray-50 border w-[60%] border-gray-100 rounded-xl px-4 outline-none focus:border-[#059669] transition-all"
-                                    />
-                                    <button className="bg-gray-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-black transition-colors">
-                                        Apply
-                                    </button>
-                                </form>
-                            </div>
-                        ) : (
-                            ""
-                        )}
+                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                            <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">
+                                Have a promo code?
+                            </p>
+                            <form className="flex gap-2">
+                                <input
+                                    type="text"
+                                    placeholder="Code"
+                                    onChange={(e) => setPromocode(e.target.value)}
+                                    className="flex-1 bg-gray-50 border w-[60%] border-gray-100 rounded-xl px-4 outline-none focus:border-[#059669] transition-all"
+                                />
+                                <button className="bg-gray-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-black transition-colors">
+                                    Apply
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
