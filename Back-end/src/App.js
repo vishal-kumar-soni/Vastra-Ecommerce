@@ -33,10 +33,12 @@ app.use('/api', generalLimiter);
 import user from "./Routes/user.routes.js"
 import product from "./Routes/product.routes.js"
 import file from "./Routes/file.routes.js"
+import payment from "./Routes/payment.routes.js"
 
 app.use("/api/user", user)
 app.use("/api/product", product)
 app.use("/api/file", file)
+app.use("/api/payment", payment)
 
 
 export { app }

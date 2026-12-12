@@ -1,4 +1,4 @@
-import razorpay from "../Config/razorpay.config";
+import razorpay from "../Config/razorpay.config.js";
 import { validateWebhookSignature } from 'razorpay/dist/utils/razorpay-utils.js';
 
 

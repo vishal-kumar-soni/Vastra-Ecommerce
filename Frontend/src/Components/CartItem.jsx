@@ -1,10 +1,12 @@
 import { useContext, useState } from "react";
 import { ShopContext } from "../Context/ShopContext";
 import removeIcon from "../Components/Assets/cart_cross_icon.png";
+const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
 
 function CartItem() {
-    const { allProducts, cartItems, getTotalAmount, removeFromCart } =
-        useContext(ShopContext);
+    const { allProducts, cartItems, getTotalAmount, removeFromCart } = useContext(ShopContext);
     const [promocode, setPromocode] = useState("");
     const [isPromocode, setIsPromocode] = useState(false);
     const [theTotalAmount, setTheTotalAmount] = useState(getTotalAmount);
@@ -16,6 +18,71 @@ function CartItem() {
         setPromocode("");
         setIsPromocode(true);
         console.log(theTotalAmount);
+    }
+
+    function loadScript(src) {
+        return new Promise((resolve) => {
+            const script = document.createElement('script');
+
+            script.src = src;
+
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+
+            document.body.appendChild(script);
+        });
+    }
+
+    const handlePayment = async () => {
+
+        // Load Razorpay checkout script
+        const loaded = await loadScript(
+            'https://checkout.razorpay.com/v1/checkout.js'
+        );
+
+        if (!loaded) {
+            alert('Razorpay SDK failed to load');
+            return;
+        }
+
+        var amount = theTotalAmount;
+
+        const order = await fetch(`${BACKEND_URL}/api/payment/create-order`, {
+            method: "POST",
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ amount: amount })
+        }).then(res => res.json());
+
+        var options = {
+            key: razorpayKey,
+            amount: order.amount,
+            currency: order.currency,
+            name: "Vashtra",
+            description: "test transection",
+            order_id: order.id,
+            handler: async function (response) {
+                console.log(response);
+                const res = await fetch(`${BACKEND_URL}/api/payment/verify-payment`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(response)
+                });
+
+                const verify = await res.json();
+                const paymentId = response.razorpay_payment_id;
+                if (verify.success) {
+                    // window.location.href = `/payment-success?paymentId=${paymentId}`;
+                } else {
+                    alert("Payment verification failed");
+                }
+            }
+        }
+
+        const paymentObject = new window.Razorpay(options);
+        paymentObject.open();
+
     }
 
     return (
@@ -154,7 +221,10 @@ function CartItem() {
                                 </div>
                             </div>
 
-                            <button className="w-full h-16 bg-[#11a3a5] text-white rounded-2xl mt-8 font-black cursor-pointer uppercase tracking-widest shadow-[0_10px_25px_-5px_rgba(5,150,105,0.4)] hover:shadow-[0_15px_35px_-5px_rgba(5,150,105,0.5)] hover:-translate-y-1 transition-all duration-300">
+                            <button
+                                id="pay-btn"
+                                onClick={handlePayment}
+                                className="w-full h-16 bg-[#11a3a5] text-white rounded-2xl mt-8 font-black cursor-pointer uppercase tracking-widest shadow-[0_10px_25px_-5px_rgba(5,150,105,0.4)] hover:shadow-[0_15px_35px_-5px_rgba(5,150,105,0.5)] hover:-translate-y-1 transition-all duration-300">
                                 Proceed To Checkout
                             </button>
                         </div>
