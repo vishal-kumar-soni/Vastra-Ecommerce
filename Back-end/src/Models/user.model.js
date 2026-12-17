@@ -1,5 +1,4 @@
 import mongoose, {Schema} from "mongoose";
-import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
 
 const userSchema = new Schema(
@@ -16,13 +15,18 @@ const userSchema = new Schema(
             type: String,
             required: true,
             unique: true,
-            lowecase: true,
+            lowercase: true,
             trim: true, 
         },
      
         password: {
             type: String,
             required: [true, 'Password is required']
+        },
+        role:{
+            type:String,
+            enum: ["user", "admin"],
+            default:"user",
         },
         cartData:{
             type:Object
@@ -38,6 +42,7 @@ const userSchema = new Schema(
     }
 )
 
+
 // Hashing password before saving it
 userSchema.pre("save", async function () { 
     if (!this.isModified("password")) return;
@@ -50,5 +55,4 @@ userSchema.methods.isPasswordCorrect = function(password){
     return bcrypt.compare(password, this.password)
 }
 
-
-export const UserModel = mongoose.model("User", userSchema)
+export const UserModel= mongoose.models.User || mongoose.model("User", userSchema);

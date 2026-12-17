@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+const ADMIN_URL = import.meta.env.VITE_ADMIN_URL;
 
 import { ShopContext } from "../Context/ShopContext.jsx";
 
@@ -27,8 +28,10 @@ function Login() {
                     withCredentials: true
                 }
             );
-
-            if (response.data.success) {
+            console.log(response);
+            if (response.data.user.role === "admin") {
+                window.location.href = `${ADMIN_URL}`;
+            }else if (response.data.success) {
                 localStorage.setItem("token", response.data.accessToken);
                 setToken(response.data.token);
 

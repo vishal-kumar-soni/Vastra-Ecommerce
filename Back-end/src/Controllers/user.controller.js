@@ -106,6 +106,7 @@ const registerUser = async (req, res) => {
             email,
             password,
             userName,
+            role:"user",
             cartData: cart,
         });
 
