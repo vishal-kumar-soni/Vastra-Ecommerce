@@ -2,13 +2,16 @@ import { Link } from 'react-router-dom'
 import Logo from '../components/Assets/logoshoping.png'
 import AdminImage from '../components/Assets/admin.jpg'
 import { LogOut } from "lucide-react";
+const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL;
+
+
 
 function Navabar() {
 
     const handleLogout=()=>{
         localStorage.removeItem("token");
 
-        window.location.href = "/login";
+        window.location.href =  `${FRONTEND_URL}/login`;
     }
 
     return (
