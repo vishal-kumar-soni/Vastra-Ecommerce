@@ -1,8 +1,16 @@
 import { Link } from 'react-router-dom'
 import Logo from '../components/Assets/logoshoping.png'
 import AdminImage from '../components/Assets/admin.jpg'
+import { LogOut } from "lucide-react";
 
 function Navabar() {
+
+    const handleLogout=()=>{
+        localStorage.removeItem("token");
+
+        window.location.href = "/login";
+    }
+
     return (
         <div className="flex justify-around bg-[#d1fff7] w-full z-50 shadow-sky-200 shadow max-md:justify-betwee">
 
@@ -20,6 +28,7 @@ function Navabar() {
             {/* Admin profile */}
             <div id='profilePicture' className='flex items-center justify-center gap-3  '>
                 <img id='profilePicture-image' className='h-12 w-12 rounded-full max-lg:h-10 max-lg:w-10' src={AdminImage} alt="" />
+                <LogOut height={20} onClick={handleLogout}  className='ml-3 cursor-pointer hover:text-red-500'/>
             </div>
         </div>
     )
